@@ -1,11 +1,14 @@
 export class FlywheelCoil {
-  constructor(x, y, radius = 34, speed = 2.4) {
+  constructor(x, y, radius = 34, speed = 2.4, unstable = false) {
     this.x = x;
     this.y = y;
     this.radius = radius;
+    this.baseSpeed = speed;
     this.speed = speed;
     this.angle = 0;
     this.energized = true;
+    this.unstable = unstable;
+    this._phase = 0;
     this.fieldRadius = radius + 24;
     this.torqueRadius = radius + 110;
     this.torqueStrength = 190;
@@ -13,6 +16,12 @@ export class FlywheelCoil {
   }
 
   update(dt, player, blocks = []) {
+    if (this.unstable) {
+      this._phase += dt * 1.4;
+      // Oscillate speed & reverse direction periodically
+      this.speed = this.baseSpeed * Math.cos(this._phase);
+    }
+
     const activeSpeed = this.energized ? this.speed : this.speed * 0.25;
     this.angle += activeSpeed * dt;
     this.torqueAffectedBlocks = [];
@@ -84,12 +93,21 @@ export class FlywheelCoil {
     // Inner copper/amber coil core
     ctx.beginPath();
     ctx.arc(0, 0, this.radius * 0.42, 0, Math.PI * 2);
-    ctx.fillStyle = this.energized ? "#f59e0b" : "#334155";
+    const reversing = this.unstable && Math.abs(this.speed) < Math.abs(this.baseSpeed) * 0.35;
+    ctx.fillStyle = !this.energized ? "#334155" : reversing ? "#ef4444" : "#f59e0b";
     if (this.energized) {
-      ctx.shadowColor = "#f59e0b";
+      ctx.shadowColor = reversing ? "#ef4444" : "#f59e0b";
       ctx.shadowBlur = 12;
     }
     ctx.fill();
+
+    if (this.unstable) {
+      ctx.shadowBlur = 0;
+      ctx.font = "700 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      ctx.fillStyle = reversing ? "#ef4444" : "#f59e0b";
+      ctx.textAlign = "center";
+      ctx.fillText(reversing ? "REVERSING" : "UNSTABLE", 0, -this.radius - 10);
+    }
 
     ctx.restore();
 

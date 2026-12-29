@@ -51,11 +51,11 @@ export class Level2 {
       new PolarityBlock(960, 404, "+"),
     ];
 
-    // Rotating flywheel-coil assemblies
+    // Rotating flywheel-coil assemblies (unstable timing-based torque in Level 2)
     this.flywheels = [
-      new FlywheelCoil(410, 380, 34, 2.8),
-      new FlywheelCoil(700, 360, 36, -2.8),
-      new FlywheelCoil(1040, 340, 32, 3.0),
+      new FlywheelCoil(410, 380, 34, 2.8, true),
+      new FlywheelCoil(700, 360, 36, -2.8, true),
+      new FlywheelCoil(1040, 340, 32, 3.0, true),
     ];
   }
 
