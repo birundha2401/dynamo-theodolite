@@ -9,6 +9,8 @@ export const GameState = {
   INSTRUCTIONS: "INSTRUCTIONS",
   PLAYING: "PLAYING",
   PAUSED: "PAUSED",
+  GAME_OVER: "GAME_OVER",
+  VICTORY: "VICTORY",
 };
 
 export class Game {
@@ -20,6 +22,8 @@ export class Game {
     this.input = new InputHandler();
     this.state = GameState.MENU;
     this.score = 0;
+    this.maxTime = 90;
+    this.timeRemaining = this.maxTime;
 
     this.logicalWidth = 1280;
     this.logicalHeight = 720;
@@ -60,11 +64,32 @@ export class Game {
   }
 
   _bindUI() {
-    this.ui.startBtn.addEventListener("click", () => this.setState(GameState.PLAYING));
+    this.ui.startBtn.addEventListener("click", () => {
+      this.resetLevel();
+      this.setState(GameState.PLAYING);
+    });
     this.ui.instructionsBtn.addEventListener("click", () => this.setState(GameState.INSTRUCTIONS));
     this.ui.backBtn.addEventListener("click", () => this.setState(GameState.MENU));
     this.ui.resumeBtn.addEventListener("click", () => this.setState(GameState.PLAYING));
     this.ui.quitBtn.addEventListener("click", () => this.setState(GameState.MENU));
+    this.ui.retryBtn.addEventListener("click", () => {
+      this.resetLevel();
+      this.setState(GameState.PLAYING);
+    });
+    this.ui.gameoverHomeBtn.addEventListener("click", () => this.setState(GameState.MENU));
+    this.ui.playAgainBtn.addEventListener("click", () => {
+      this.resetLevel();
+      this.setState(GameState.PLAYING);
+    });
+    this.ui.victoryHomeBtn.addEventListener("click", () => this.setState(GameState.MENU));
+  }
+
+  resetLevel() {
+    this.score = 0;
+    this.timeRemaining = this.maxTime;
+    this.level = new Level1(this.logicalWidth, this.logicalHeight);
+    this.player.reset(this.level.spawn.x, this.level.spawn.y);
+    this._updateHUD();
   }
 
   setState(nextState) {
@@ -73,10 +98,9 @@ export class Game {
     this.ui.menuScreen.classList.toggle("hidden", nextState !== GameState.MENU);
     this.ui.instructionsScreen.classList.toggle("hidden", nextState !== GameState.INSTRUCTIONS);
     this.ui.pauseScreen.classList.toggle("hidden", nextState !== GameState.PAUSED);
-    this.ui.hud.classList.toggle(
-      "hidden",
-      nextState === GameState.MENU || nextState === GameState.INSTRUCTIONS
-    );
+    this.ui.gameoverScreen.classList.toggle("hidden", nextState !== GameState.GAME_OVER);
+    this.ui.victoryScreen.classList.toggle("hidden", nextState !== GameState.VICTORY);
+    this.ui.hud.classList.toggle("hidden", nextState !== GameState.PLAYING);
   }
 
   _loop(now) {
@@ -102,6 +126,12 @@ export class Game {
     if (this.state !== GameState.PLAYING) return;
 
     this._elapsed += dt;
+    this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+    if (this.timeRemaining <= 0) {
+      this._triggerGameOver("Survey time expired.");
+      return;
+    }
+
     const platforms = this.level.getCollisionPlatforms();
     const bounds = { width: this.logicalWidth, height: this.logicalHeight };
 
@@ -115,7 +145,8 @@ export class Game {
     ]);
 
     if (this.level.isInChasm(this.player.x, this.player.y, this.player.radius)) {
-      this.player.reset(this.level.spawn.x, this.level.spawn.y);
+      this._triggerGameOver("Unit lost in hydroelectric chasm.");
+      return;
     }
 
     const surveyed = this.theodolite.update(
@@ -127,9 +158,39 @@ export class Game {
     );
     if (surveyed) {
       this.score += 100;
-      if (this.ui.hudScore) {
-        this.ui.hudScore.textContent = `SCORE: ${this.score}`;
+    }
+
+    this._updateHUD();
+
+    const surveyedCount = this.level.targets.filter((t) => t.surveyed).length;
+    if (surveyedCount === this.level.targets.length) {
+      const timeBonus = Math.ceil(this.timeRemaining) * 10;
+      this.score += timeBonus;
+      this._updateHUD();
+      if (this.ui.victorySummary) {
+        this.ui.victorySummary.textContent = `Final Score: ${this.score} (Time Bonus: +${timeBonus})`;
       }
+      this.setState(GameState.VICTORY);
+    }
+  }
+
+  _triggerGameOver(reason) {
+    if (this.ui.gameoverReason) {
+      this.ui.gameoverReason.textContent = reason;
+    }
+    this.setState(GameState.GAME_OVER);
+  }
+
+  _updateHUD() {
+    if (this.ui.hudScore) {
+      this.ui.hudScore.textContent = `SCORE: ${this.score}`;
+    }
+    if (this.ui.hudObjectives) {
+      const done = this.level.targets.filter((t) => t.surveyed).length;
+      this.ui.hudObjectives.textContent = `TARGETS: ${done}/${this.level.targets.length}`;
+    }
+    if (this.ui.hudTimer) {
+      this.ui.hudTimer.textContent = `TIME: ${Math.ceil(this.timeRemaining)}s`;
     }
   }
 

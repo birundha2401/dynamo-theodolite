@@ -13,7 +13,9 @@
     <div id="ui-overlay" class="ui-overlay">
       <div id="hud" class="hud hidden">
         <span id="hud-score">SCORE: 0</span>
-        <span id="hud-hint">A/D: MOVE · W: JUMP · Q/E: AIM · F: SURVEY · SPACE: PAUSE</span>
+        <span id="hud-objectives">TARGETS: 0/5</span>
+        <span id="hud-timer">TIME: 90s</span>
+        <span id="hud-hint">A/D: MOVE · W: JUMP · SHIFT: GRAB · Q/E: AIM · F: SURVEY</span>
       </div>
 
       <section id="menu-screen" class="screen home-screen" aria-label="Home Screen">
@@ -52,6 +54,28 @@
         <div class="menu-actions">
           <button id="resume-btn" class="btn-primary" type="button">RESUME</button>
           <button id="quit-btn" class="btn-secondary" type="button">HOME</button>
+        </div>
+      </section>
+
+      <section id="gameover-screen" class="screen hidden" aria-label="Mission Failed">
+        <div class="hazard-bar" aria-hidden="true"></div>
+        <div class="screen-badge">SYS // CRITICAL FAILURE</div>
+        <h2>MISSION FAILED</h2>
+        <p id="gameover-reason" class="game-subtitle">Unit lost in turbine chasm.</p>
+        <div class="menu-actions">
+          <button id="retry-btn" class="btn-primary" type="button">RETRY</button>
+          <button id="gameover-home-btn" class="btn-secondary" type="button">HOME</button>
+        </div>
+      </section>
+
+      <section id="victory-screen" class="screen hidden" aria-label="Mission Complete">
+        <div class="hazard-bar" aria-hidden="true"></div>
+        <div class="screen-badge">SYS // SURVEY COMPLETE</div>
+        <h2>SECTOR CLEARED</h2>
+        <p id="victory-summary" class="game-subtitle">All targets surveyed.</p>
+        <div class="menu-actions">
+          <button id="play-again-btn" class="btn-primary" type="button">PLAY AGAIN</button>
+          <button id="victory-home-btn" class="btn-secondary" type="button">HOME</button>
         </div>
       </section>
     </div>

@@ -9,14 +9,24 @@ function init() {
   const ui = {
     hud: document.getElementById("hud"),
     hudScore: document.getElementById("hud-score"),
+    hudObjectives: document.getElementById("hud-objectives"),
+    hudTimer: document.getElementById("hud-timer"),
     menuScreen: document.getElementById("menu-screen"),
     instructionsScreen: document.getElementById("instructions-screen"),
     pauseScreen: document.getElementById("pause-screen"),
+    gameoverScreen: document.getElementById("gameover-screen"),
+    gameoverReason: document.getElementById("gameover-reason"),
+    victoryScreen: document.getElementById("victory-screen"),
+    victorySummary: document.getElementById("victory-summary"),
     startBtn: document.getElementById("start-btn"),
     instructionsBtn: document.getElementById("instructions-btn"),
     backBtn: document.getElementById("back-btn"),
     resumeBtn: document.getElementById("resume-btn"),
     quitBtn: document.getElementById("quit-btn"),
+    retryBtn: document.getElementById("retry-btn"),
+    gameoverHomeBtn: document.getElementById("gameover-home-btn"),
+    playAgainBtn: document.getElementById("play-again-btn"),
+    victoryHomeBtn: document.getElementById("victory-home-btn"),
   };
 
   const game = new Game(canvas, ui);
