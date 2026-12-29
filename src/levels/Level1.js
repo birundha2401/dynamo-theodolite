@@ -44,7 +44,7 @@ export class Level1 {
       new PolarityBlock(200, 524, "+"),
       new PolarityBlock(370, 454, "-", 36, { minX: 355, maxX: 495, speed: 65 }),
       new PolarityBlock(650, 384, "+"),
-      new PolarityBlock(820, 384, "-"),
+      new PolarityBlock(775, 384, "-"),
       new PolarityBlock(930, 474, "+"),
       new PolarityBlock(1120, 404, "-"),
     ];

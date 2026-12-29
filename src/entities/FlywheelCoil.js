@@ -10,8 +10,8 @@ export class FlywheelCoil {
     this.unstable = unstable;
     this._phase = 0;
     this.fieldRadius = radius + 24;
-    this.torqueRadius = radius + 110;
-    this.torqueStrength = 190;
+    this.torqueRadius = radius + 85;
+    this.torqueStrength = 45;
     this.torqueAffectedBlocks = [];
   }
 

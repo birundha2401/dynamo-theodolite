@@ -23,7 +23,7 @@ export class AlignmentSystem {
         const dx = Math.abs(a.x + a.width / 2 - (b.x + b.width / 2));
 
         // Check if blocks are on the same horizontal level and within bridge range
-        if (dy <= 16 && dx <= 340) {
+        if (dy <= 24 && dx <= 420) {
           const isValid = a.polarity !== b.polarity;
           if (isValid) {
             this.alignedPairs += 1;

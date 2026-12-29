@@ -50,7 +50,7 @@ export class PolarityBlock {
 
     for (const p of platforms) {
       if (this._overlaps(p)) {
-        if (this.vy >= 0 && prevBottom <= p.y + 14) {
+        if (this.vy >= 0 && prevBottom <= p.y + 18) {
           this.y = p.y - this.height;
           this.vy = 0;
           this.onGround = true;
