@@ -108,7 +108,11 @@ export class Game {
     this._handleBlockInteraction(dt, bounds, platforms);
     this.alignment.update(this.level.blocks);
 
-    this.player.update(dt, this.input, bounds, [...platforms, ...this.level.blocks]);
+    this.player.update(dt, this.input, bounds, [
+      ...platforms,
+      ...this.level.blocks,
+      ...this.alignment.getLaserBridges(),
+    ]);
 
     if (this.level.isInChasm(this.player.x, this.player.y, this.player.radius)) {
       this.player.reset(this.level.spawn.x, this.level.spawn.y);
