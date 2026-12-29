@@ -1,5 +1,6 @@
 import { InputHandler } from "./InputHandler.js";
 import { Player } from "../entities/Player.js";
+import { Level1 } from "../levels/Level1.js";
 
 export const GameState = {
   MENU: "MENU",
@@ -21,8 +22,10 @@ export class Game {
     this.logicalWidth = 1280;
     this.logicalHeight = 720;
 
-    this.player = new Player(this.logicalWidth / 2, this.logicalHeight / 2);
+    this.level = new Level1(this.logicalWidth, this.logicalHeight);
+    this.player = new Player(this.level.spawn.x, this.level.spawn.y);
 
+    this._elapsed = 0;
     this._lastTime = 0;
     this._rafId = null;
     this._loop = this._loop.bind(this);
@@ -94,17 +97,24 @@ export class Game {
 
     if (this.state !== GameState.PLAYING) return;
 
-    this.player.update(dt, this.input, {
-      width: this.logicalWidth,
-      height: this.logicalHeight,
-    });
+    this._elapsed += dt;
+    this.player.update(
+      dt,
+      this.input,
+      { width: this.logicalWidth, height: this.logicalHeight },
+      this.level.getCollisionPlatforms()
+    );
+
+    if (this.level.isInChasm(this.player.x, this.player.y, this.player.radius)) {
+      this.player.reset(this.level.spawn.x, this.level.spawn.y);
+    }
   }
 
   render() {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.logicalWidth, this.logicalHeight);
 
-    this._renderGrid(ctx);
+    this.level.render(ctx, this._elapsed);
     this.player.render(ctx);
   }
 

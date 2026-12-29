@@ -2,31 +2,79 @@ export class Player {
   constructor(x, y) {
     this.x = x;
     this.y = y;
-    this.radius = 18;
-    this.speed = 320;
-    this.color = "#38bdf8";
+    this.vx = 0;
+    this.vy = 0;
+    this.radius = 16;
+    this.speed = 290;
+    this.jumpForce = -560;
+    this.gravity = 1350;
+    this.onGround = false;
+    this.color = "#f59e0b";
   }
 
-  update(dt, input, bounds) {
-    let dx = 0;
-    let dy = 0;
+  reset(x, y) {
+    this.x = x;
+    this.y = y;
+    this.vx = 0;
+    this.vy = 0;
+    this.onGround = false;
+  }
 
-    if (input.isDown("KeyW") || input.isDown("ArrowUp")) dy -= 1;
-    if (input.isDown("KeyS") || input.isDown("ArrowDown")) dy += 1;
-    if (input.isDown("KeyA") || input.isDown("ArrowLeft")) dx -= 1;
-    if (input.isDown("KeyD") || input.isDown("ArrowRight")) dx += 1;
+  update(dt, input, bounds, platforms = []) {
+    let moveX = 0;
+    if (input.isDown("KeyA") || input.isDown("ArrowLeft")) moveX -= 1;
+    if (input.isDown("KeyD") || input.isDown("ArrowRight")) moveX += 1;
 
-    if (dx !== 0 && dy !== 0) {
-      const inv = 1 / Math.SQRT2;
-      dx *= inv;
-      dy *= inv;
+    this.vx = moveX * this.speed;
+
+    if ((input.wasPressed("KeyW") || input.wasPressed("ArrowUp")) && this.onGround) {
+      this.vy = this.jumpForce;
+      this.onGround = false;
     }
 
-    this.x += dx * this.speed * dt;
-    this.y += dy * this.speed * dt;
+    this.vy += this.gravity * dt;
 
+    // Horizontal move & collision
+    this.x += this.vx * dt;
     this.x = Math.max(this.radius, Math.min(bounds.width - this.radius, this.x));
-    this.y = Math.max(this.radius, Math.min(bounds.height - this.radius, this.y));
+    for (const p of platforms) {
+      if (this._overlaps(p)) {
+        if (this.vx > 0) this.x = p.x - this.radius;
+        else if (this.vx < 0) this.x = p.x + p.width + this.radius;
+      }
+    }
+
+    // Vertical move & collision
+    const prevBottom = this.y + this.radius;
+    this.y += this.vy * dt;
+    this.onGround = false;
+
+    for (const p of platforms) {
+      if (this._overlaps(p)) {
+        if (this.vy >= 0 && prevBottom <= p.y + 12) {
+          this.y = p.y - this.radius;
+          this.vy = 0;
+          this.onGround = true;
+        } else if (this.vy < 0) {
+          this.y = p.y + p.height + this.radius;
+          this.vy = 0;
+        }
+      }
+    }
+
+    if (this.y - this.radius < 0) {
+      this.y = this.radius;
+      this.vy = 0;
+    }
+  }
+
+  _overlaps(p) {
+    return (
+      this.x + this.radius > p.x &&
+      this.x - this.radius < p.x + p.width &&
+      this.y + this.radius > p.y &&
+      this.y - this.radius < p.y + p.height
+    );
   }
 
   render(ctx) {
