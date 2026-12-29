@@ -224,6 +224,29 @@ body {
   font-size: 0.85em;
 }
 
+.pause-corner-panel {
+  position: absolute;
+  top: 48px;
+  right: 16px;
+  width: auto;
+  padding: 0.65rem 0.9rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pause-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 0.45rem;
+}
+
+.pause-corner-panel button {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
 .hidden {
   display: none !important;
 }
