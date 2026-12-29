@@ -155,6 +155,10 @@ export class Game {
     this._handleBlockInteraction(dt, bounds, platforms);
     this.alignment.update(this.level.blocks);
 
+    for (const fw of this.level.flywheels || []) {
+      fw.update(dt, this.player);
+    }
+
     this.player.update(dt, this.input, bounds, [
       ...platforms,
       ...this.level.blocks,
@@ -216,6 +220,9 @@ export class Game {
     ctx.clearRect(0, 0, this.logicalWidth, this.logicalHeight);
 
     this.level.render(ctx, this._elapsed);
+    for (const fw of this.level.flywheels || []) {
+      fw.render(ctx, this._elapsed);
+    }
     for (const block of this.level.blocks) {
       block.render(ctx);
     }

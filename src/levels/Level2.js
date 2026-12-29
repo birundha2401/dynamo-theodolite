@@ -1,4 +1,5 @@
 import { PolarityBlock } from "../entities/PolarityBlock.js";
+import { FlywheelCoil } from "../entities/FlywheelCoil.js";
 
 export class Level2 {
   constructor(width = 1280, height = 720) {
@@ -46,6 +47,13 @@ export class Level2 {
       new PolarityBlock(310, 464, "-"),
       new PolarityBlock(530, 394, "+"),
       new PolarityBlock(760, 484, "-"),
+    ];
+
+    // Rotating flywheel-coil assemblies
+    this.flywheels = [
+      new FlywheelCoil(410, 380, 34, 2.8),
+      new FlywheelCoil(700, 360, 36, -2.8),
+      new FlywheelCoil(1040, 340, 32, 3.0),
     ];
   }
 
