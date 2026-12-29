@@ -9,6 +9,7 @@ function init() {
   const ui = {
     hud: document.getElementById("hud"),
     hudScore: document.getElementById("hud-score"),
+    hudHealth: document.getElementById("hud-health"),
     hudObjectives: document.getElementById("hud-objectives"),
     hudTimer: document.getElementById("hud-timer"),
     menuScreen: document.getElementById("menu-screen"),

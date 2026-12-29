@@ -170,6 +170,21 @@ export class Game {
       return;
     }
 
+    // Check turbine steam/arc hazards
+    for (const h of this.level.hazards || []) {
+      const phase = (this._elapsed % h.period) / h.period;
+      if (phase < h.activeRatio) {
+        const dist = Math.hypot(this.player.x - h.x, this.player.y - h.y);
+        if (dist < h.radius + this.player.radius) {
+          const knockX = this.player.x < h.x ? -220 : 220;
+          if (this.player.takeDamage(1, knockX, -300) && this.player.health <= 0) {
+            this._triggerGameOver("Unit integrity depleted by turbine hazard.");
+            return;
+          }
+        }
+      }
+    }
+
     const surveyed = this.theodolite.update(
       dt,
       this.input,
@@ -205,6 +220,9 @@ export class Game {
   _updateHUD() {
     if (this.ui.hudScore) {
       this.ui.hudScore.textContent = `SCORE: ${this.score}`;
+    }
+    if (this.ui.hudHealth) {
+      this.ui.hudHealth.textContent = `INTEGRITY: ${this.player.health}/${this.player.maxHealth}`;
     }
     if (this.ui.hudObjectives) {
       const done = this.level.targets.filter((t) => t.surveyed).length;

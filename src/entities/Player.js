@@ -23,6 +23,12 @@ export class Player {
 
     this.facing = 1;
     this.color = "#f59e0b";
+
+    // Health & recovery
+    this.maxHealth = 3;
+    this.health = this.maxHealth;
+    this.invulnTimer = 0;
+    this.invulnDuration = 1.5;
   }
 
   reset(x, y) {
@@ -33,9 +39,24 @@ export class Player {
     this.onGround = false;
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
+    this.health = this.maxHealth;
+    this.invulnTimer = 0;
+  }
+
+  takeDamage(amount = 1, knockbackX = 0, knockbackY = -280) {
+    if (this.invulnTimer > 0) return false;
+    this.health = Math.max(0, this.health - amount);
+    this.invulnTimer = this.invulnDuration;
+    this.vx = knockbackX;
+    this.vy = knockbackY;
+    return true;
   }
 
   update(dt, input, bounds, platforms = []) {
+    if (this.invulnTimer > 0) {
+      this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+    }
+
     // Horizontal input
     let moveDir = 0;
     if (input.isDown("KeyA") || input.isDown("ArrowLeft")) moveDir -= 1;
@@ -137,6 +158,10 @@ export class Player {
   }
 
   render(ctx) {
+    if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 12) % 2 === 0) {
+      return; // Blink during recovery invulnerability
+    }
+
     ctx.save();
     ctx.translate(this.x, this.y);
 

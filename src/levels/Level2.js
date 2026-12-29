@@ -57,6 +57,13 @@ export class Level2 {
       new FlywheelCoil(700, 360, 36, -2.8, true),
       new FlywheelCoil(1040, 340, 32, 3.0, true),
     ];
+
+    // Fair, telegraphed turbine steam/arc hazards
+    this.hazards = [
+      { x: 330, y: 482, radius: 18, period: 3.4, activeRatio: 0.42 },
+      { x: 550, y: 412, radius: 18, period: 3.8, activeRatio: 0.42 },
+      { x: 990, y: 422, radius: 18, period: 3.6, activeRatio: 0.42 },
+    ];
   }
 
   getCollisionPlatforms() {
@@ -75,7 +82,34 @@ export class Level2 {
     this._renderTurbines(ctx, time);
     this._renderChasmWater(ctx, time);
     this._renderPlatforms(ctx);
+    this._renderHazards(ctx, time);
     this._renderTargets(ctx, time);
+  }
+
+  _renderHazards(ctx, time) {
+    ctx.save();
+    for (const h of this.hazards) {
+      const phase = (time % h.period) / h.period;
+      const active = phase < h.activeRatio;
+      const warning = !active && phase > 1 - 0.2;
+
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, h.radius, 0, Math.PI * 2);
+      if (active) {
+        ctx.fillStyle = "rgba(239, 68, 68, 0.35)";
+        ctx.strokeStyle = "#ef4444";
+      } else if (warning) {
+        ctx.fillStyle = "rgba(245, 158, 11, 0.2)";
+        ctx.strokeStyle = "#f59e0b";
+      } else {
+        ctx.fillStyle = "rgba(148, 163, 184, 0.08)";
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+      }
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   _renderBackground(ctx) {
