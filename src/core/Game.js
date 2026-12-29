@@ -71,6 +71,10 @@ export class Game {
     this.ui.instructionsBtn.addEventListener("click", () => this.setState(GameState.INSTRUCTIONS));
     this.ui.backBtn.addEventListener("click", () => this.setState(GameState.MENU));
     this.ui.resumeBtn.addEventListener("click", () => this.setState(GameState.PLAYING));
+    this.ui.restartBtn.addEventListener("click", () => {
+      this.resetLevel();
+      this.setState(GameState.PLAYING);
+    });
     this.ui.quitBtn.addEventListener("click", () => this.setState(GameState.MENU));
     this.ui.retryBtn.addEventListener("click", () => {
       this.resetLevel();

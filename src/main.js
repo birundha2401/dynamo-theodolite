@@ -22,6 +22,7 @@ function init() {
     instructionsBtn: document.getElementById("instructions-btn"),
     backBtn: document.getElementById("back-btn"),
     resumeBtn: document.getElementById("resume-btn"),
+    restartBtn: document.getElementById("restart-btn"),
     quitBtn: document.getElementById("quit-btn"),
     retryBtn: document.getElementById("retry-btn"),
     gameoverHomeBtn: document.getElementById("gameover-home-btn"),
