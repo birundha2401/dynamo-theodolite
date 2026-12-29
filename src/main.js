@@ -10,9 +10,13 @@ function init() {
     hud: document.getElementById("hud"),
     hudScore: document.getElementById("hud-score"),
     menuScreen: document.getElementById("menu-screen"),
+    instructionsScreen: document.getElementById("instructions-screen"),
     pauseScreen: document.getElementById("pause-screen"),
     startBtn: document.getElementById("start-btn"),
+    instructionsBtn: document.getElementById("instructions-btn"),
+    backBtn: document.getElementById("back-btn"),
     resumeBtn: document.getElementById("resume-btn"),
+    quitBtn: document.getElementById("quit-btn"),
   };
 
   const game = new Game(canvas, ui);

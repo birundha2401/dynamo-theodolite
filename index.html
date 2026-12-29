@@ -3,28 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HTML5 Canvas Game</title>
+  <title>Dynam Theodolite</title>
   <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body>
   <main class="game-wrapper">
-    <canvas id="game-canvas" aria-label="Game Canvas"></canvas>
+    <canvas id="game-canvas" aria-label="Dynam Theodolite Game Canvas"></canvas>
 
     <div id="ui-overlay" class="ui-overlay">
       <div id="hud" class="hud hidden">
-        <span id="hud-score">Score: 0</span>
-        <span id="hud-hint">WASD / Arrows to move · Space to pause</span>
+        <span id="hud-score">SCORE: 0</span>
+        <span id="hud-hint">WASD / ARROWS: MOVE · SPACE: PAUSE</span>
       </div>
 
-      <section id="menu-screen" class="screen">
-        <h1>Canvas Game</h1>
-        <p>Modular HTML5 Canvas starter</p>
-        <button id="start-btn" type="button">Start Game</button>
+      <section id="menu-screen" class="screen home-screen" aria-label="Home Screen">
+        <div class="hazard-bar" aria-hidden="true"></div>
+        <div class="screen-badge">SYS // SURVEY-UNIT 04</div>
+        <h1 class="game-title">DYNAM<br /><span>THEODOLITE</span></h1>
+        <p class="game-subtitle">Precision angular navigation &amp; industrial field operations</p>
+        <div class="menu-actions">
+          <button id="start-btn" class="btn-primary" type="button">PLAY</button>
+          <button id="instructions-btn" class="btn-secondary" type="button">INSTRUCTIONS</button>
+        </div>
+        <div class="screen-footer">
+          <span>STATUS: ONLINE</span>
+          <span>REV 1.0</span>
+        </div>
       </section>
 
-      <section id="pause-screen" class="screen hidden">
-        <h2>Paused</h2>
-        <button id="resume-btn" type="button">Resume</button>
+      <section id="instructions-screen" class="screen instructions-screen hidden" aria-label="Instructions">
+        <div class="hazard-bar" aria-hidden="true"></div>
+        <div class="screen-badge">MANUAL // OPERATIONS</div>
+        <h2>INSTRUCTIONS</h2>
+        <ul class="instructions-list">
+          <li><strong>MOVE:</strong> Use <code>W A S D</code> or <code>Arrow Keys</code> to navigate the unit.</li>
+          <li><strong>PAUSE:</strong> Press <code>Space</code> at any time to pause or resume.</li>
+          <li><strong>OBJECTIVE:</strong> Maintain precision control within the active survey grid.</li>
+        </ul>
+        <div class="menu-actions">
+          <button id="back-btn" class="btn-secondary" type="button">BACK</button>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="screen hidden" aria-label="Pause Menu">
+        <div class="hazard-bar" aria-hidden="true"></div>
+        <div class="screen-badge">SYS // STANDBY</div>
+        <h2>PAUSED</h2>
+        <div class="menu-actions">
+          <button id="resume-btn" class="btn-primary" type="button">RESUME</button>
+          <button id="quit-btn" class="btn-secondary" type="button">HOME</button>
+        </div>
       </section>
     </div>
   </main>

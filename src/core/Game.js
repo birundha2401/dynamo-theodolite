@@ -3,6 +3,7 @@ import { Player } from "../entities/Player.js";
 
 export const GameState = {
   MENU: "MENU",
+  INSTRUCTIONS: "INSTRUCTIONS",
   PLAYING: "PLAYING",
   PAUSED: "PAUSED",
 };
@@ -53,15 +54,22 @@ export class Game {
 
   _bindUI() {
     this.ui.startBtn.addEventListener("click", () => this.setState(GameState.PLAYING));
+    this.ui.instructionsBtn.addEventListener("click", () => this.setState(GameState.INSTRUCTIONS));
+    this.ui.backBtn.addEventListener("click", () => this.setState(GameState.MENU));
     this.ui.resumeBtn.addEventListener("click", () => this.setState(GameState.PLAYING));
+    this.ui.quitBtn.addEventListener("click", () => this.setState(GameState.MENU));
   }
 
   setState(nextState) {
     this.state = nextState;
 
     this.ui.menuScreen.classList.toggle("hidden", nextState !== GameState.MENU);
+    this.ui.instructionsScreen.classList.toggle("hidden", nextState !== GameState.INSTRUCTIONS);
     this.ui.pauseScreen.classList.toggle("hidden", nextState !== GameState.PAUSED);
-    this.ui.hud.classList.toggle("hidden", nextState === GameState.MENU);
+    this.ui.hud.classList.toggle(
+      "hidden",
+      nextState === GameState.MENU || nextState === GameState.INSTRUCTIONS
+    );
   }
 
   _loop(now) {
