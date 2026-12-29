@@ -42,7 +42,7 @@ export class Level1 {
     // Interactive positive (+) and negative (-) polarity blocks
     this.blocks = [
       new PolarityBlock(200, 524, "+"),
-      new PolarityBlock(420, 454, "-"),
+      new PolarityBlock(370, 454, "-", 36, { minX: 355, maxX: 495, speed: 65 }),
       new PolarityBlock(690, 384, "+"),
     ];
 

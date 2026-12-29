@@ -1,5 +1,5 @@
 export class PolarityBlock {
-  constructor(x, y, polarity = "+", size = 36) {
+  constructor(x, y, polarity = "+", size = 36, patrol = null) {
     this.x = x;
     this.y = y;
     this.width = size;
@@ -10,9 +10,21 @@ export class PolarityBlock {
     this.gravity = 1350;
     this.onGround = false;
     this.isGrabbed = false;
+    this.patrol = patrol ? { ...patrol, dir: 1 } : null;
   }
 
   update(dt, bounds, platforms = []) {
+    if (this.patrol && !this.isGrabbed) {
+      this.x += this.patrol.dir * this.patrol.speed * dt;
+      if (this.x <= this.patrol.minX) {
+        this.x = this.patrol.minX;
+        this.patrol.dir = 1;
+      } else if (this.x >= this.patrol.maxX) {
+        this.x = this.patrol.maxX;
+        this.patrol.dir = -1;
+      }
+    }
+
     this.vy += this.gravity * dt;
 
     // Horizontal move
@@ -65,6 +77,18 @@ export class PolarityBlock {
     const fill = isPos ? "rgba(249, 115, 22, 0.22)" : "rgba(56, 189, 248, 0.22)";
 
     ctx.save();
+
+    // Patrol track indicator for moving blocks
+    if (this.patrol) {
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(this.patrol.minX, this.y + this.height + 3);
+      ctx.lineTo(this.patrol.maxX + this.width, this.y + this.height + 3);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
     // Block body
     ctx.fillStyle = "#161e2b";
