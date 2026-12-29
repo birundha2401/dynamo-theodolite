@@ -100,12 +100,12 @@ export class Game {
     if (this.state !== GameState.PLAYING) return;
 
     this._elapsed += dt;
-    this.player.update(
-      dt,
-      this.input,
-      { width: this.logicalWidth, height: this.logicalHeight },
-      this.level.getCollisionPlatforms()
-    );
+    const platforms = this.level.getCollisionPlatforms();
+    const bounds = { width: this.logicalWidth, height: this.logicalHeight };
+
+    this._handleBlockInteraction(dt, bounds, platforms);
+
+    this.player.update(dt, this.input, bounds, [...platforms, ...this.level.blocks]);
 
     if (this.level.isInChasm(this.player.x, this.player.y, this.player.radius)) {
       this.player.reset(this.level.spawn.x, this.level.spawn.y);
@@ -131,8 +131,36 @@ export class Game {
     ctx.clearRect(0, 0, this.logicalWidth, this.logicalHeight);
 
     this.level.render(ctx, this._elapsed);
+    for (const block of this.level.blocks) {
+      block.render(ctx);
+    }
     this.theodolite.render(ctx, this.player);
     this.player.render(ctx);
+  }
+
+  _handleBlockInteraction(dt, bounds, platforms) {
+    const grabbing = this.input.isDown("ShiftLeft") || this.input.isDown("ShiftRight");
+
+    for (const block of this.level.blocks) {
+      block.isGrabbed = false;
+
+      const dx = this.player.x - (block.x + block.width / 2);
+      const dy = this.player.y - (block.y + block.height / 2);
+      const nearX = Math.abs(dx) < block.width / 2 + this.player.radius + 10;
+      const nearY = Math.abs(dy) < block.height / 2 + this.player.radius + 6;
+
+      if (nearX && nearY) {
+        if (grabbing) {
+          block.isGrabbed = true;
+          block.vx = this.player.vx;
+        } else if (Math.abs(this.player.vx) > 10 && Math.abs(dy) < block.height / 2) {
+          // Push block when walking into it
+          block.vx = this.player.vx * 0.85;
+        }
+      }
+
+      block.update(dt, bounds, platforms);
+    }
   }
 
   _renderGrid(ctx) {

@@ -1,3 +1,5 @@
+import { PolarityBlock } from "../entities/PolarityBlock.js";
+
 export class Level1 {
   constructor(width = 1280, height = 720) {
     this.width = width;
@@ -34,6 +36,13 @@ export class Level1 {
       { id: "T-03", x: 825, y: 220, radius: 13, surveyed: false },
       { id: "T-04", x: 970, y: 470, radius: 13, surveyed: false },
       { id: "T-05", x: 1185, y: 400, radius: 13, surveyed: false },
+    ];
+
+    // Interactive positive (+) and negative (-) polarity blocks
+    this.blocks = [
+      new PolarityBlock(200, 524, "+"),
+      new PolarityBlock(420, 454, "-"),
+      new PolarityBlock(690, 384, "+"),
     ];
   }
 
