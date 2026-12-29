@@ -156,7 +156,7 @@ export class Game {
     this.alignment.update(this.level.blocks);
 
     for (const fw of this.level.flywheels || []) {
-      fw.update(dt, this.player);
+      fw.update(dt, this.player, this.level.blocks);
     }
 
     this.player.update(dt, this.input, bounds, [
