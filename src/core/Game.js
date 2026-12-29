@@ -1,6 +1,7 @@
 import { InputHandler } from "./InputHandler.js";
 import { Player } from "../entities/Player.js";
 import { Level1 } from "../levels/Level1.js";
+import { Level2 } from "../levels/Level2.js";
 import { Theodolite } from "../systems/Theodolite.js";
 import { AlignmentSystem } from "../systems/AlignmentSystem.js";
 
@@ -27,6 +28,7 @@ export class Game {
 
     this.logicalWidth = 1280;
     this.logicalHeight = 720;
+    this.currentLevel = 1;
 
     this.level = new Level1(this.logicalWidth, this.logicalHeight);
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
@@ -65,7 +67,7 @@ export class Game {
 
   _bindUI() {
     this.ui.startBtn.addEventListener("click", () => {
-      this.resetLevel();
+      this.resetLevel(1);
       this.setState(GameState.PLAYING);
     });
     this.ui.instructionsBtn.addEventListener("click", () => this.setState(GameState.INSTRUCTIONS));
@@ -81,18 +83,29 @@ export class Game {
       this.setState(GameState.PLAYING);
     });
     this.ui.gameoverHomeBtn.addEventListener("click", () => this.setState(GameState.MENU));
+    this.ui.nextLevelBtn.addEventListener("click", () => {
+      this.resetLevel(2);
+      this.setState(GameState.PLAYING);
+    });
     this.ui.playAgainBtn.addEventListener("click", () => {
-      this.resetLevel();
+      this.resetLevel(this.currentLevel);
       this.setState(GameState.PLAYING);
     });
     this.ui.victoryHomeBtn.addEventListener("click", () => this.setState(GameState.MENU));
   }
 
-  resetLevel() {
+  resetLevel(levelNum = this.currentLevel) {
+    this.currentLevel = levelNum;
     this.score = 0;
     this.timeRemaining = this.maxTime;
-    this.level = new Level1(this.logicalWidth, this.logicalHeight);
+    this.level =
+      levelNum === 2
+        ? new Level2(this.logicalWidth, this.logicalHeight)
+        : new Level1(this.logicalWidth, this.logicalHeight);
     this.player.reset(this.level.spawn.x, this.level.spawn.y);
+    if (this.ui.nextLevelBtn) {
+      this.ui.nextLevelBtn.classList.toggle("hidden", levelNum >= 2);
+    }
     this._updateHUD();
   }
 

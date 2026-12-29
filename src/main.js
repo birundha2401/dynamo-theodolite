@@ -26,6 +26,7 @@ function init() {
     quitBtn: document.getElementById("quit-btn"),
     retryBtn: document.getElementById("retry-btn"),
     gameoverHomeBtn: document.getElementById("gameover-home-btn"),
+    nextLevelBtn: document.getElementById("next-level-btn"),
     playAgainBtn: document.getElementById("play-again-btn"),
     victoryHomeBtn: document.getElementById("victory-home-btn"),
   };
