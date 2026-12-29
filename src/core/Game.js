@@ -101,6 +101,8 @@ export class Game {
     this.currentLevel = levelNum;
     this.score = 0;
     this.timeRemaining = this.maxTime;
+    this._elapsed = 0;
+    this._prevBridgeCount = 0;
     this.level =
       levelNum === 2
         ? new Level2(this.logicalWidth, this.logicalHeight)
