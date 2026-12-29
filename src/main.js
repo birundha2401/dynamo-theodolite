@@ -21,6 +21,8 @@ function init() {
     gameoverScreen: document.getElementById("gameover-screen"),
     gameoverReason: document.getElementById("gameover-reason"),
     victoryScreen: document.getElementById("victory-screen"),
+    victoryBadge: document.getElementById("victory-badge"),
+    victoryTitle: document.getElementById("victory-title"),
     victorySummary: document.getElementById("victory-summary"),
     startBtn: document.getElementById("start-btn"),
     instructionsBtn: document.getElementById("instructions-btn"),

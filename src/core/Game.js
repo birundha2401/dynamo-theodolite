@@ -221,6 +221,14 @@ export class Game {
       this.score += timeBonus;
       this._updateHUD();
       this.sound.playVictory();
+      if (this.ui.victoryBadge) {
+        this.ui.victoryBadge.textContent =
+          this.currentLevel >= 2 ? "SYS // FINAL SURVEY COMPLETE" : "SYS // SURVEY COMPLETE";
+      }
+      if (this.ui.victoryTitle) {
+        this.ui.victoryTitle.textContent =
+          this.currentLevel >= 2 ? "ALL SECTORS CLEARED" : "SECTOR CLEARED";
+      }
       if (this.ui.victorySummary) {
         this.ui.victorySummary.textContent = `Final Score: ${this.score} (Time Bonus: +${timeBonus})`;
       }
