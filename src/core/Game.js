@@ -2,6 +2,7 @@ import { InputHandler } from "./InputHandler.js";
 import { Player } from "../entities/Player.js";
 import { Level1 } from "../levels/Level1.js";
 import { Theodolite } from "../systems/Theodolite.js";
+import { AlignmentSystem } from "../systems/AlignmentSystem.js";
 
 export const GameState = {
   MENU: "MENU",
@@ -26,6 +27,7 @@ export class Game {
     this.level = new Level1(this.logicalWidth, this.logicalHeight);
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
     this.theodolite = new Theodolite();
+    this.alignment = new AlignmentSystem();
 
     this._elapsed = 0;
     this._lastTime = 0;
@@ -104,6 +106,7 @@ export class Game {
     const bounds = { width: this.logicalWidth, height: this.logicalHeight };
 
     this._handleBlockInteraction(dt, bounds, platforms);
+    this.alignment.update(this.level.blocks);
 
     this.player.update(dt, this.input, bounds, [...platforms, ...this.level.blocks]);
 
@@ -134,6 +137,7 @@ export class Game {
     for (const block of this.level.blocks) {
       block.render(ctx);
     }
+    this.alignment.render(ctx, this._elapsed);
     this.theodolite.render(ctx, this.player);
     this.player.render(ctx);
   }
