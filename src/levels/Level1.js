@@ -39,11 +39,14 @@ export class Level1 {
       { id: "T-05", x: 1185, y: 400, radius: 13, surveyed: false },
     ];
 
-    // Interactive positive (+) and negative (-) polarity blocks
+    // Interactive positive (+) and negative (-) polarity blocks for multiple bridges
     this.blocks = [
       new PolarityBlock(200, 524, "+"),
       new PolarityBlock(370, 454, "-", 36, { minX: 355, maxX: 495, speed: 65 }),
-      new PolarityBlock(690, 384, "+"),
+      new PolarityBlock(650, 384, "+"),
+      new PolarityBlock(820, 384, "-"),
+      new PolarityBlock(930, 474, "+"),
+      new PolarityBlock(1120, 404, "-"),
     ];
 
     // Rotating flywheel-coil assemblies

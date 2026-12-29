@@ -41,12 +41,14 @@ export class Level2 {
       { id: "T-06", x: 1190, y: 320, radius: 13, surveyed: false },
     ];
 
-    // 4 polarity blocks for laser bridge puzzles (with moving units)
+    // 6 polarity blocks for multiple laser bridges across chasms
     this.blocks = [
       new PolarityBlock(120, 534, "+"),
       new PolarityBlock(270, 464, "-", 36, { minX: 265, maxX: 360, speed: 75 }),
-      new PolarityBlock(530, 394, "+"),
+      new PolarityBlock(510, 394, "+"),
+      new PolarityBlock(600, 394, "-"),
       new PolarityBlock(710, 484, "-", 36, { minX: 705, maxX: 810, speed: 85 }),
+      new PolarityBlock(960, 404, "+"),
     ];
 
     // Rotating flywheel-coil assemblies
