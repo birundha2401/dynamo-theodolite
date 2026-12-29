@@ -4,6 +4,7 @@ import { Level1 } from "../levels/Level1.js";
 import { Level2 } from "../levels/Level2.js";
 import { Theodolite } from "../systems/Theodolite.js";
 import { AlignmentSystem } from "../systems/AlignmentSystem.js";
+import { SoundManager } from "../systems/SoundManager.js";
 
 export const GameState = {
   MENU: "MENU",
@@ -34,6 +35,8 @@ export class Game {
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
     this.theodolite = new Theodolite();
     this.alignment = new AlignmentSystem();
+    this.sound = new SoundManager();
+    this._prevBridgeCount = 0;
 
     this._elapsed = 0;
     this._lastTime = 0;
@@ -155,15 +158,25 @@ export class Game {
     this._handleBlockInteraction(dt, bounds, platforms);
     this.alignment.update(this.level.blocks);
 
+    const bridgeCount = this.alignment.getLaserBridges().length;
+    if (bridgeCount > this._prevBridgeCount) {
+      this.sound.playBridgeActivate();
+    }
+    this._prevBridgeCount = bridgeCount;
+
     for (const fw of this.level.flywheels || []) {
       fw.update(dt, this.player, this.level.blocks);
     }
 
+    const wasOnGround = this.player.onGround;
     this.player.update(dt, this.input, bounds, [
       ...platforms,
       ...this.level.blocks,
       ...this.alignment.getLaserBridges(),
     ]);
+    if (wasOnGround && !this.player.onGround && this.player.vy < 0) {
+      this.sound.playJump();
+    }
 
     if (this.level.isInChasm(this.player.x, this.player.y, this.player.radius)) {
       this._triggerGameOver("Unit lost in hydroelectric chasm.");
@@ -177,9 +190,12 @@ export class Game {
         const dist = Math.hypot(this.player.x - h.x, this.player.y - h.y);
         if (dist < h.radius + this.player.radius) {
           const knockX = this.player.x < h.x ? -220 : 220;
-          if (this.player.takeDamage(1, knockX, -300) && this.player.health <= 0) {
-            this._triggerGameOver("Unit integrity depleted by turbine hazard.");
-            return;
+          if (this.player.takeDamage(1, knockX, -300)) {
+            this.sound.playDamage();
+            if (this.player.health <= 0) {
+              this._triggerGameOver("Unit integrity depleted by turbine hazard.");
+              return;
+            }
           }
         }
       }
@@ -194,6 +210,7 @@ export class Game {
     );
     if (surveyed) {
       this.score += 100;
+      this.sound.playSurvey();
     }
 
     this._updateHUD();
@@ -203,6 +220,7 @@ export class Game {
       const timeBonus = Math.ceil(this.timeRemaining) * 10;
       this.score += timeBonus;
       this._updateHUD();
+      this.sound.playVictory();
       if (this.ui.victorySummary) {
         this.ui.victorySummary.textContent = `Final Score: ${this.score} (Time Bonus: +${timeBonus})`;
       }
@@ -211,6 +229,7 @@ export class Game {
   }
 
   _triggerGameOver(reason) {
+    this.sound.playGameOver();
     if (this.ui.gameoverReason) {
       this.ui.gameoverReason.textContent = reason;
     }
@@ -227,6 +246,23 @@ export class Game {
     if (this.ui.hudObjectives) {
       const done = this.level.targets.filter((t) => t.surveyed).length;
       this.ui.hudObjectives.textContent = `TARGETS: ${done}/${this.level.targets.length}`;
+    }
+    if (this.ui.hudTorque) {
+      const fws = this.level.flywheels || [];
+      const hasUnstable = fws.some((f) => f.unstable);
+      const anyActive = fws.some((f) => f.torqueAffectedBlocks.length > 0);
+      this.ui.hudTorque.textContent = hasUnstable
+        ? "TORQUE: UNSTABLE"
+        : anyActive
+        ? "TORQUE: ACTIVE"
+        : "TORQUE: NOMINAL";
+    }
+    if (this.ui.hudPolarity) {
+      this.ui.hudPolarity.textContent = `POLARITY: ${this.alignment.alignedPairs} ALIGNED`;
+    }
+    if (this.ui.hudBridges) {
+      const count = this.alignment.getLaserBridges().length;
+      this.ui.hudBridges.textContent = count > 0 ? `BRIDGES: STABLE (${count})` : "BRIDGES: OFFLINE";
     }
     if (this.ui.hudTimer) {
       this.ui.hudTimer.textContent = `TIME: ${Math.ceil(this.timeRemaining)}s`;
