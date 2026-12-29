@@ -26,6 +26,15 @@ export class Level1 {
       { x: 715, y: 590, radius: 92, speed: -1.1, blades: 10 },
       { x: 970, y: 625, radius: 70, speed: 1.7, blades: 8 },
     ];
+
+    // Survey target beacons for the theodolite
+    this.targets = [
+      { id: "T-01", x: 445, y: 270, radius: 13, surveyed: false },
+      { id: "T-02", x: 715, y: 380, radius: 13, surveyed: false },
+      { id: "T-03", x: 825, y: 220, radius: 13, surveyed: false },
+      { id: "T-04", x: 970, y: 470, radius: 13, surveyed: false },
+      { id: "T-05", x: 1185, y: 400, radius: 13, surveyed: false },
+    ];
   }
 
   getCollisionPlatforms() {
@@ -44,6 +53,27 @@ export class Level1 {
     this._renderTurbines(ctx, time);
     this._renderChasmWater(ctx, time);
     this._renderPlatforms(ctx);
+    this._renderTargets(ctx, time);
+  }
+
+  _renderTargets(ctx, time) {
+    ctx.save();
+    for (const t of this.targets) {
+      const pulse = 1 + Math.sin(time * 4) * 0.12;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, t.radius * (t.surveyed ? 1 : pulse), 0, Math.PI * 2);
+      ctx.fillStyle = t.surveyed ? "rgba(52, 211, 153, 0.2)" : "rgba(56, 189, 248, 0.2)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = t.surveyed ? "#34d399" : "#38bdf8";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = t.surveyed ? "#34d399" : "#38bdf8";
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   _renderBackground(ctx) {

@@ -1,6 +1,7 @@
 import { InputHandler } from "./InputHandler.js";
 import { Player } from "../entities/Player.js";
 import { Level1 } from "../levels/Level1.js";
+import { Theodolite } from "../systems/Theodolite.js";
 
 export const GameState = {
   MENU: "MENU",
@@ -24,6 +25,7 @@ export class Game {
 
     this.level = new Level1(this.logicalWidth, this.logicalHeight);
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
+    this.theodolite = new Theodolite();
 
     this._elapsed = 0;
     this._lastTime = 0;
@@ -108,6 +110,20 @@ export class Game {
     if (this.level.isInChasm(this.player.x, this.player.y, this.player.radius)) {
       this.player.reset(this.level.spawn.x, this.level.spawn.y);
     }
+
+    const surveyed = this.theodolite.update(
+      dt,
+      this.input,
+      this.player,
+      this.level.getCollisionPlatforms(),
+      this.level.targets
+    );
+    if (surveyed) {
+      this.score += 100;
+      if (this.ui.hudScore) {
+        this.ui.hudScore.textContent = `SCORE: ${this.score}`;
+      }
+    }
   }
 
   render() {
@@ -115,6 +131,7 @@ export class Game {
     ctx.clearRect(0, 0, this.logicalWidth, this.logicalHeight);
 
     this.level.render(ctx, this._elapsed);
+    this.theodolite.render(ctx, this.player);
     this.player.render(ctx);
   }
 
